@@ -102,7 +102,7 @@ SPEC-011, CLR-003. Respuesta `200`:
 
 ```json
 { "number": 1, "name": "Constitution Room", "theme": "Principios y restricciones",
-  "status": "COMPLETED", "questionCount": 3 }
+  "status": "COMPLETED" }
 ```
 
 `status`: `COMPLETED` o `CURRENT`. Sala bloqueada → `409 ROOM_LOCKED`; número fuera de 1–5 →

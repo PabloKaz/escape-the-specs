@@ -1,7 +1,7 @@
 # Plan de implementación: Escape the Specs — API REST de trivia en formato sala de escape
 
-**Rama**: `001-escape-room-trivia-api` | **Fecha**: 2026-12-15 | **Spec**: `docs/spec.md` (v1.1)
-| **Clarificaciones**: `docs/clarifications.md` | **Constitución**: `docs/constitution.md` v1.1.0
+**Rama**: `001-escape-room-trivia-api` | **Fecha**: 2026-12-15 | **Spec**: `docs/spec.md` (v1.2)
+| **Clarificaciones**: `docs/clarifications.md` | **Constitución**: `docs/constitution.md` v1.1.1
 
 Documentos de diseño complementarios (Spec Kit, carpeta `specs/001-escape-room-trivia-api/`):
 `research.md` (decisiones técnicas), `data-model.md` (modelo de dominio y transiciones),
@@ -115,7 +115,7 @@ Sin violaciones: la sección *Seguimiento de complejidad* queda vacía.
 - `exception`: excepciones de dominio sin dependencia de HTTP (`GameNotFoundException`,
   `GameFinishedException`, `QuestionNotCurrentException`, `InvalidOptionException`,
   `RoomLockedException`, `RoomNotFoundException`, `GameNotFinishedException`).
-- `config`: `OpenApiConfig` (metadatos de la documentación).
+- Metadatos OpenAPI: anotación `@OpenAPIDefinition` en `EscapeTheSpecsApplication` (sin paquete de configuración adicional; ver `analysis.md`, hallazgo C2).
 
 ### 4.3 Interacción principal: enviar una respuesta
 
@@ -161,7 +161,7 @@ Prefijo `/api/v1`. JSON en `camelCase`. Detalle completo de campos y ejemplos en
 | `QuestionResponse` | `id`, `number`, `roomNumber`, `roomName`, `positionInRoom`, `statement`, `options` (`letter`, `text`) |
 | `AnswerFeedbackResponse` | `gameId`, `questionId`, `selectedOption`, `correct`, `correctOption` (`letter`, `text`), `remainingAttempts`, `status`, `currentRoomNumber`, `currentQuestionId` (`null` si terminó), `completedRoomsCount`, `roomCompleted`, `message` |
 | `LastAnswerResponse` | `questionId`, `selectedOption`, `correct`, `correctOption` |
-| `RoomResponse` | `number`, `name`, `theme`, `status` (`COMPLETED`, `CURRENT`), `questionCount` |
+| `RoomResponse` | `number`, `name`, `theme`, `status` (`COMPLETED`, `CURRENT`) |
 | `FinalResultResponse` | `gameId`, `result` (`WON`, `LOST`), `completedRoomsCount`, `message` |
 
 `lastAnswer` solo contiene una clave ya revelada por una respuesta procesada (CLR-005, RT-006.3).
@@ -259,8 +259,7 @@ specs/001-escape-room-trivia-api/   # espacio de trabajo de Spec Kit
 ```text
 pom.xml  mvnw  mvnw.cmd  .mvn/wrapper/
 src/main/java/com/javasharks/escapethespecs/
-├── EscapeTheSpecsApplication.java
-├── config/       OpenApiConfig.java
+├── EscapeTheSpecsApplication.java   (incluye @OpenAPIDefinition)
 ├── controller/   GameController.java, ApiExceptionHandler.java
 ├── service/      GameService.java
 ├── model/        Game.java, Room.java, Question.java, Option.java, OptionLetter.java,

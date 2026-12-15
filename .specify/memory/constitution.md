@@ -4,7 +4,7 @@
 |---|---|
 | Proyecto | Escape the Specs — Java Sharks, Spec-Driven Development Challenge |
 | Documento | Constitution (principios, restricciones y stack tecnológico) |
-| Versión | 1.1.0 |
+| Versión | 1.1.1 |
 | Estado | Ratificada |
 | Fecha de ratificación | 2026-12-15 |
 | Última enmienda | 2026-12-15 |
@@ -114,7 +114,7 @@ Surefire y JaCoCo citados en `docs/validation.md`.
 ### V. Trazabilidad de punta a punta
 
 - Identificadores estables y únicos: `RF-xxx` / `RT-xxx` (enunciado), `SPEC-xxx`
-  (especificaciones), `CLR-xxx` (clarificaciones), `T-xxx` (tareas).
+  (especificaciones), `CLR-xxx` (clarificaciones), `Txxx` (tareas, formato de Spec Kit: `T001`).
 - Cada SPEC referencia los RF/RT que cubre; cada tarea, las SPEC que implementa; cada prueba,
   la SPEC que verifica; cada commit, la tarea o fase correspondiente.
 - `docs/validation.md` MUST contener una matriz RF → SPEC → Tarea → Prueba → Resultado.
@@ -228,7 +228,7 @@ versión del stack requiere una enmienda PATCH de esta constitución.
 **Git**
 
 - Rama por fase SDD o funcionalidad; mensajes en formato Conventional Commits con referencia al
-  ID (por ejemplo `feat(T-012): validar respuesta incorrecta [SPEC-006]`).
+  ID (por ejemplo `feat(T012): validar respuesta incorrecta [SPEC-006]`).
 
 ## 7. Flujo de trabajo SDD
 
@@ -281,5 +281,6 @@ Una tarea se considera terminada cuando:
 |---|---|---|
 | 1.0.0 | 2026-12-15 | Ratificación inicial: principios I–VIII, stack, quality gates y gobernanza. |
 | 1.1.0 | 2026-12-15 | Se agregan ficha del documento, alcance, glosario, origen y verificación por principio, convenciones, Definition of Done e historial. Stack verificado con proyecto de prueba; Maven corregido de 3.9.16 a 3.10.2 (versión real del wrapper) y artefactos de Spring Boot 4 explicitados. |
+| 1.1.1 | 2026-12-15 | PATCH por el hallazgo C1 de `docs/analysis.md`: los identificadores de tarea adoptan el formato `Txxx` que genera y procesa Spec Kit (antes `T-xxx`). |
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-15
+**Version**: 1.1.1 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-15

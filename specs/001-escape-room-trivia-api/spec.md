@@ -4,14 +4,14 @@
 
 **Creada**: 2026-12-15
 
-**Estado**: Clarificada — lista para Planning (v1.1)
+**Estado**: Aprobada — v1.2 (Clarification + ajuste del análisis de consistencia)
 
 **Entrada**: Enunciado *Java Sharks · Escape the Specs* (secciones 3 a 7, RF-001 a RF-012 y RT-004 a
 RT-006). Descripción resumida: "El jugador queda atrapado en un laboratorio virtual y debe superar
 cinco salas respondiendo preguntas de opción múltiple sobre Spec-Driven Development. Cada error
 consume intentos; si se agotan, pierde. Si responde correctamente las quince preguntas, escapa."
 
-**Constitución aplicable**: `docs/constitution.md` v1.1.0
+**Constitución aplicable**: `docs/constitution.md` v1.1.1
 
 ## Convenciones de este documento
 
@@ -413,8 +413,10 @@ opción correcta (letra y texto), cuántos intentos quedan y el estado actualiza
 
 El sistema MUST permitir consultar en cualquier momento: identificador de partida, estado, sala
 actual, pregunta actual, preguntas completadas correctamente (identificadores y cantidad),
-cantidad de salas completadas, intentos restantes y el resultado de la última respuesta procesada,
-si la hubo. La información MUST reflejar todas las operaciones anteriores de esa partida.
+cantidad de salas completadas, intentos restantes, el resultado de la última respuesta procesada,
+si la hubo, y un mensaje para el jugador acorde al estado (en particular, que escapó o que el
+laboratorio quedó bloqueado, RF-006). La información MUST reflejar todas las operaciones anteriores
+de esa partida.
 
 *Origen*: RF-008, RF-009, RT-004, RT-004.4; clarificaciones CLR-005 y CLR-006.
 
