@@ -4,7 +4,7 @@
 
 **Creada**: 2026-12-15
 
-**Estado**: Borrador — pendiente de la fase de Clarification
+**Estado**: Clarificada — lista para Planning (v1.1)
 
 **Entrada**: Enunciado *Java Sharks · Escape the Specs* (secciones 3 a 7, RF-001 a RF-012 y RT-004 a
 RT-006). Descripción resumida: "El jugador queda atrapado en un laboratorio virtual y debe superar
@@ -23,6 +23,23 @@ consume intentos; si se agotan, pierde. Si responde correctamente las quince pre
   `docs/plan.md`.
 - "Rechazar una operación" significa: no modificar ningún dato de la partida e informar al
   solicitante el motivo del rechazo.
+
+## Clarifications
+
+Registro completo, con opciones y justificación, en `docs/clarifications.md` (CLR-001 a CLR-018).
+
+### Session 2026-12-15
+
+- Q: ¿Una opción que no es A, B, C ni D consume un intento? → A: No; se rechaza como error de
+  formato sin consumir intentos ni revelar la correcta (CLR-001).
+- Q: ¿La respuesta debe indicar a qué pregunta responde? → A: Sí; si no es la pregunta actual se
+  rechaza sin consumir intentos (CLR-002).
+- Q: ¿Cómo se verifica que no se accede a salas bloqueadas? → A: Con una consulta de sala por número
+  que informa su estado y rechaza las bloqueadas (CLR-003).
+- Q: ¿Se puede iniciar una partida nueva mientras otra sigue en curso? → A: Sí; las partidas son
+  independientes y las terminadas siguen consultables (CLR-004).
+- Q: ¿Qué significa "consultar su resultado" en RF-009? → A: La retroalimentación inmediata y,
+  además, el resultado de la última respuesta incluido en el progreso (CLR-005).
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
@@ -281,7 +298,7 @@ pregunta actual, sin registrarla como completada.
 Los intentos MUST compartirse entre las tres preguntas de una sala: un error en cualquiera de ellas
 descuenta del mismo contador, que solo se restablece al pasar a la sala siguiente.
 
-*Origen*: RF-005.1 a RF-005.4 (incluido su ejemplo).
+*Origen*: RF-005.1 a RF-005.4 (incluido su ejemplo); clarificación CLR-008.
 
 **Criterios de aceptación**
 
@@ -296,7 +313,7 @@ descuenta del mismo contador, que solo se restablece al pasar a la sala siguient
 Cuando una respuesta incorrecta deja los intentos de la sala en 0, el sistema MUST finalizar la
 partida con estado `LOST`, informar que el laboratorio quedó bloqueado y no permitir continuar.
 
-*Origen*: RF-004.2, RF-005.5, RF-006.
+*Origen*: RF-004.2, RF-005.5, RF-006; clarificación CLR-009.
 
 **Criterios de aceptación**
 
@@ -341,7 +358,7 @@ completada, en curso o bloqueada. Las preguntas de una sala bloqueada MUST NOT s
 consulta de una sala bloqueada se rechaza indicando que está bloqueada. Una sala bloqueada
 tampoco puede responderse, ya que solo se responde la pregunta actual (SPEC-012).
 
-*Origen*: RF-002.1, RF-002.5.
+*Origen*: RF-002.1, RF-002.5, RT-005; clarificación CLR-003.
 
 **Criterios de aceptación**
 
@@ -356,11 +373,12 @@ tampoco puede responderse, ya que solo se responde la pregunta actual (SPEC-012)
 
 #### SPEC-012 — Validación de la respuesta enviada
 
-Una respuesta MUST indicar la pregunta a la que responde y una opción. El sistema MUST rechazar,
+Una respuesta MUST indicar la pregunta a la que responde y una opción. La opción se interpreta
+ignorando espacios alrededor y sin distinguir mayúsculas de minúsculas. El sistema MUST rechazar,
 sin consumir intentos ni modificar el progreso: (a) una opción ausente o distinta de A, B, C o D;
 (b) una respuesta que indica una pregunta distinta de la pregunta actual.
 
-*Origen*: RF-002.3, RF-002.5, RF-004; suposiciones SUP-01 y SUP-02.
+*Origen*: RF-002.3, RF-002.5, RF-004; clarificaciones CLR-001, CLR-002 y CLR-011.
 
 **Criterios de aceptación**
 
@@ -372,19 +390,21 @@ sin consumir intentos ni modificar el progreso: (a) una opción ausente o distin
 - **SPEC-012.3** — **Dado** una partida en la pregunta 1, **cuando** envía una respuesta para la
   pregunta 7 (de una sala bloqueada), **entonces** la operación se rechaza y los intentos no
   cambian.
+- **SPEC-012.4** — **Dado** una partida en la pregunta 1, **cuando** responde `" b "` (minúscula y
+  con espacios), **entonces** la respuesta se procesa como la opción B y se informa acierto.
 
 #### SPEC-013 — Retroalimentación de cada respuesta
 
 Después de procesar cada respuesta válida, el sistema MUST informar: si fue correcta, cuál era la
-opción correcta, cuántos intentos quedan y el estado actualizado de la partida (estado, sala
-actual y pregunta actual), junto con un mensaje legible para el jugador.
+opción correcta (letra y texto), cuántos intentos quedan y el estado actualizado de la partida
+(estado, sala actual y pregunta actual), junto con un mensaje en español para el jugador.
 
-*Origen*: RF-011, RF-004.1, RF-004.2.
+*Origen*: RF-011, RF-004.1, RF-004.2; clarificaciones CLR-012 y CLR-015.
 
 **Criterios de aceptación**
 
 - **SPEC-013.1** — **Dado** cualquier respuesta válida, **cuando** se procesa, **entonces** la
-  retroalimentación contiene: resultado (acierto o error), opción correcta, intentos restantes,
+  retroalimentación contiene: resultado (acierto o error), opción correcta con su letra y su texto, intentos restantes,
   estado de la partida, sala actual y pregunta actual (vacía si la partida terminó).
 - **SPEC-013.2** — **Dado** una respuesta correcta que completa una sala, **cuando** se procesa,
   **entonces** la retroalimentación ya refleja la sala nueva y los intentos restablecidos a 3.
@@ -396,7 +416,7 @@ actual, pregunta actual, preguntas completadas correctamente (identificadores y 
 cantidad de salas completadas, intentos restantes y el resultado de la última respuesta procesada,
 si la hubo. La información MUST reflejar todas las operaciones anteriores de esa partida.
 
-*Origen*: RF-008, RF-009, RT-004, RT-004.4; suposición SUP-03.
+*Origen*: RF-008, RF-009, RT-004, RT-004.4; clarificaciones CLR-005 y CLR-006.
 
 **Criterios de aceptación**
 
@@ -416,7 +436,7 @@ Para una partida terminada, el sistema MUST permitir consultar su identificador,
 (`WON` o `LOST`) y la cantidad de salas completadas. Para una partida en curso, la consulta del
 resultado final se rechaza indicando que la partida no terminó.
 
-*Origen*: RF-012, RF-009; suposición SUP-04.
+*Origen*: RF-012, RF-009; clarificación CLR-007.
 
 **Criterios de aceptación**
 
@@ -433,7 +453,7 @@ En cualquier momento, y en particular tras una victoria o derrota, el sistema MU
 otra partida, con identificador nuevo, desde la sala 1, con 3 intentos y sin progreso. La partida
 anterior no se reutiliza ni se modifica y sigue pudiendo consultarse.
 
-*Origen*: RF-007; suposición SUP-05.
+*Origen*: RF-007; clarificación CLR-004.
 
 **Criterios de aceptación**
 
@@ -448,7 +468,7 @@ Cada partida MUST mantener su propio estado durante la ejecución de la aplicaci
 operación sobre una partida puede modificar otra. Las operaciones concurrentes sobre una misma
 partida MUST producir el mismo resultado que si se hubieran procesado de a una.
 
-*Origen*: RF-001, RT-004.1, RT-004.4, RT-004.5.
+*Origen*: RF-001, RT-004.1, RT-004.4, RT-004.5; clarificación CLR-013.
 
 **Criterios de aceptación**
 
@@ -488,7 +508,7 @@ opción elegida por el jugador.
 Toda operación sobre un identificador de partida que no existe MUST rechazarse indicando que la
 partida no existe.
 
-*Origen*: RF-008, RF-009 (operaciones por identificador); suposición SUP-06.
+*Origen*: RF-008, RF-009 (operaciones por identificador); clarificación CLR-010.
 
 **Criterios de aceptación**
 
@@ -511,7 +531,7 @@ partida no existe.
 | RF-007 Nueva partida | SPEC-016 |
 | RF-008 Consulta del progreso | SPEC-014, SPEC-019 |
 | RF-009 Interacción mediante API | SPEC-001, SPEC-003, SPEC-011, SPEC-013, SPEC-014, SPEC-015, SPEC-016 |
-| RF-010 Interfaz gráfica opcional | Fuera del alcance de esta feature (ver Suposiciones) |
+| RF-010 Interfaz gráfica opcional | Fuera del alcance de esta feature (CLR-016) |
 | RF-011 Retroalimentación | SPEC-013 |
 | RF-012 Resultado final | SPEC-015 |
 | RT-004 Gestión del estado | SPEC-005, SPEC-014, SPEC-017 |
@@ -552,34 +572,28 @@ partida no existe.
 - **SC-007**: El 100 % de las especificaciones tiene al menos una verificación automatizada
   exitosa, enlazada en `docs/validation.md`.
 
-## Suposiciones
+## Suposiciones y decisiones
 
-Decisiones razonables tomadas donde el enunciado no es explícito. Se revisan formalmente en la
-fase de Clarification (`docs/clarifications.md`).
+Las suposiciones provisionales de la versión 1 (SUP-01 a SUP-11) se revisaron en la fase de
+Clarification y quedaron confirmadas como decisiones formales en `docs/clarifications.md`:
 
-- **SUP-01**: Una opción ausente o distinta de A–D es un error de formato, no un intento fallido:
-  se rechaza sin consumir intentos.
-- **SUP-02**: Cada respuesta indica la pregunta a la que responde; si no es la actual (por ejemplo,
-  por un envío duplicado), se rechaza sin consumir intentos.
-- **SUP-03**: "Consultar su resultado" (RF-009) se satisface con la retroalimentación inmediata de
-  cada respuesta y con el resultado de la última respuesta incluido en el progreso; "consultar su
-  estado" y "consultar el progreso" se resuelven con la misma consulta.
-- **SUP-04**: Consultar el resultado final de una partida en curso se rechaza (no hay resultado
-  final hasta que termine).
-- **SUP-05**: Se puede iniciar una partida nueva en cualquier momento, aunque haya otra en curso;
-  las partidas terminadas permanecen consultables mientras la aplicación esté en ejecución.
-- **SUP-06**: Las partidas no expiran ni tienen límite de cantidad durante la ejecución; se pierden
-  al reiniciar la aplicación (permitido por RT-004).
-- **SUP-07**: La sala "en curso" de una partida perdida es aquella en la que se agotaron los
-  intentos; no se cuenta como completada.
-- **SUP-08**: Los mensajes dirigidos al jugador se escriben en español.
+| Suposición v1 | Decisión | Resumen |
+|---|---|---|
+| SUP-01 | CLR-001 | Una opción fuera de A–D se rechaza sin consumir intentos. |
+| SUP-02 | CLR-002 | La respuesta indica la pregunta; si no es la actual, se rechaza. |
+| SUP-03 | CLR-005, CLR-006 | Resultado de la última respuesta dentro del progreso; estado y progreso en una sola consulta. |
+| SUP-04 | CLR-007 | El resultado final de una partida en curso se rechaza. |
+| SUP-05 | CLR-004 | Se puede iniciar una partida nueva en cualquier momento; las terminadas siguen consultables. |
+| SUP-06 | CLR-014 | Sin expiración ni límite de partidas; se pierden al reiniciar (RT-004). |
+| SUP-07 | CLR-009 | Al perder, la sala actual es la de la derrota y no cuenta como completada. |
+| SUP-08 | CLR-015 | Mensajes al jugador en español. |
+| SUP-10 | CLR-016 | La interfaz gráfica queda fuera de esta feature. |
+| SUP-11 | CLR-017 | No hay decisiones centrales de los organizadores a la fecha. |
+
+Restricción que se mantiene como suposición de contexto:
+
 - **SUP-09**: La interacción se realiza mediante una API REST (exigida por RF-009 y RT-003); su
   diseño concreto se define en `docs/plan.md`.
-- **SUP-10**: La interfaz gráfica opcional (RF-010) queda fuera del alcance de esta feature; si se
-  construye, será una feature posterior con su propia especificación, que solo consumirá las
-  operaciones definidas aquí.
-- **SUP-11**: No existen decisiones centrales de los organizadores que contradigan estas
-  suposiciones; si aparecen, prevalecen y se registran en `docs/clarifications.md`.
 
 ## Anexo A — Banco de preguntas (referencia para desarrolladores)
 

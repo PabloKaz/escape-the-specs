@@ -36,9 +36,12 @@
 - La única mención técnica que permanece es SUP-09 ("API REST"), que no es una decisión de diseño
   sino una restricción impuesta por el cliente (RF-009, RT-003); se documenta como suposición y su
   diseño concreto se difiere a `docs/plan.md`.
-- 19 especificaciones (`SPEC-001` a `SPEC-019`), 47 criterios de aceptación, todos con formato
+- 19 especificaciones (`SPEC-001` a `SPEC-019`), 48 criterios de aceptación (tras Clarification), todos con formato
   Dado / Cuando / Entonces; mínimo exigido por el enunciado: 10.
 - Sin marcadores [NEEDS CLARIFICATION]: las zonas ambiguas se resolvieron con suposiciones
   explícitas (SUP-01 a SUP-11) que se someten a revisión formal en `/speckit-clarify`.
 - Todos los RF-001 a RF-012 y RT-004 a RT-006 están cubiertos en la matriz de trazabilidad
   (RF-010 explícitamente fuera del alcance de esta feature).
+- Clarification (2026-12-15): re-validado tras integrar CLR-001 a CLR-018; 16/16 ítems siguen
+  aprobados, sin regresiones. Las suposiciones SUP-01 a SUP-11 quedaron confirmadas como CLR (salvo
+  SUP-09, que es una restricción del enunciado).
