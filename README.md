@@ -1,5 +1,7 @@
 # Escape the Specs
 
+[![CI](https://github.com/PabloKaz/escape-the-specs/actions/workflows/ci.yml/badge.svg)](https://github.com/PabloKaz/escape-the-specs/actions/workflows/ci.yml)
+
 API REST de trivia en formato sala de escape, construida con **Spec-Driven Development** para el
 challenge *Java Sharks · Escape the Specs*.
 
@@ -23,6 +25,7 @@ laboratorio queda bloqueado.
 | Especificaciones | 19 SPEC y 48 criterios de aceptación, todos verificados por pruebas |
 | Cobertura de líneas | 94 % en `model`, 100 % en `service` (mínimo exigido: 80 %) |
 | Evidencia | [`docs/validation.md`](docs/validation.md) |
+| Integración continua | GitHub Actions ejecuta `./mvnw verify` con Java 17 en cada push y pull request |
 
 ## Requisitos
 
