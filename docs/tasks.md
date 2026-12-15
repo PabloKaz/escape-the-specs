@@ -178,6 +178,15 @@ operar sobre partidas inexistentes e intercalar partidas (SPEC-011, 012, 017, 01
 - [X] T046 Redactar `docs/validation.md` con la matriz RF → SPEC → Tarea → Prueba → Resultado, los resultados de Surefire y JaCoCo, la evidencia de T045 y la verificación de que la clave de respuesta no se registra en logs (constitución II)
 - [X] T047 Sincronizar los artefactos de `specs/001-escape-room-trivia-api/` con `docs/` y marcar las tareas completadas (constitución, sección 7)
 
+### Mejora de la documentación OpenAPI (agregada después de la entrega inicial)
+
+Origen: revisión de la documentación de Swagger. No cambia el comportamiento de la API; mejora el
+contrato publicado (RF-009, constitución sección 4).
+
+- [X] T048 [P] Describir con `@Schema` (descripción y ejemplo por campo) los DTOs de respuesta `StartGameResponse`, `GameResponse`, `RoomSummaryResponse`, `QuestionResponse`, `OptionResponse`, `AnswerFeedbackResponse`, `LastAnswerResponse`, `RoomResponse` y `FinalResultResponse` en `main/dto/` (plan.md §5.2; SPEC-013, SPEC-014, SPEC-015)
+- [X] T049 Documentar en `GameController` los ejemplos Problem Details de cada código de error con `@ExampleObject`, y agregar a `GameApiIntegrationTest` la verificación de que `/v3/api-docs` publica esos ejemplos y los esquemas de respuesta, en `main/controller/GameController.java` y `test/controller/GameApiIntegrationTest.java` (plan.md §5.3)
+- [X] T050 Exportar la especificación generada a `docs/openapi.json` y agregar `OpenApiContractTest`, que falla si el archivo no coincide con lo que publica la aplicación (se regenera con `-Dopenapi.export=true`), en `test/controller/OpenApiContractTest.java` y `docs/openapi.json` (contracts/rest-api.md)
+
 ---
 
 ## Dependencias y orden de ejecución
@@ -238,6 +247,6 @@ Tarea: "DTOs de la historia 1 en main/dto/" (T021)
 
 ## Notas
 
-- 47 tareas: 4 de setup, 12 fundacionales, 8 (US1), 4 (US2), 5 (US3), 3 (US4), 5 (US5),
-  6 de pulido. Revisadas tras `analysis.md` (hallazgos C2, H1, M1, M2, M3 y L3).
+- 50 tareas: 4 de setup, 12 fundacionales, 8 (US1), 4 (US2), 5 (US3), 3 (US4), 5 (US5),
+  6 de pulido y 3 de documentación OpenAPI (T048–T050). Revisadas tras `analysis.md` (hallazgos C2, H1, M1, M2, M3 y L3).
 - Cada SPEC tiene al menos una tarea de prueba y una de implementación (ver `docs/analysis.md`).

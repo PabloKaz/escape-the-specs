@@ -153,3 +153,16 @@ aceptación con prueba; cobertura de líneas de 94,4 % en `model` y 100 % en `se
 `validation.md`.
 
 **Estado final**: 0 hallazgos críticos, 0 altos, 0 medios y 0 bajos abiertos.
+
+## 9. Mejora posterior: documentación OpenAPI (T048–T050)
+
+Después de la entrega inicial se revisó la documentación de Swagger. Faltaban descripciones en los
+DTOs de respuesta, ejemplos de los errores y una copia del contrato que se pudiera leer sin
+levantar la API. Antes de implementar se registraron T048–T050 en `tasks.md`. Los cambios no
+modifican el comportamiento: solo anotaciones OpenAPI, dos pruebas en `GameApiIntegrationTest`,
+`OpenApiContractTest` y `docs/openapi.json`. Para evitar que la documentación se desactualice:
+
+- Los ejemplos de error se comparan campo por campo con las respuestas reales de la API.
+- `OpenApiContractTest` falla si `docs/openapi.json` difiere de lo que publica la aplicación.
+
+Resultado: 122 pruebas sin fallos y la misma cobertura. No se encontraron hallazgos nuevos.

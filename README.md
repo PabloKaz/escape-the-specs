@@ -21,7 +21,7 @@ laboratorio queda bloqueado.
 
 | | |
 |---|---|
-| Pruebas | 119 automatizadas, 0 fallos |
+| Pruebas | 122 automatizadas, 0 fallos |
 | Especificaciones | 19 SPEC y 48 criterios de aceptación, todos verificados por pruebas |
 | Cobertura de líneas | 94 % en `model`, 100 % en `service` (mínimo exigido: 80 %) |
 | Evidencia | [`docs/validation.md`](docs/validation.md) |
@@ -42,7 +42,7 @@ laboratorio queda bloqueado.
 .\mvnw.cmd verify      # Windows
 ```
 
-`verify` compila, ejecuta las 119 pruebas, genera el reporte de cobertura en
+`verify` compila, ejecuta las 122 pruebas, genera el reporte de cobertura en
 `target/site/jacoco/index.html` y falla si la cobertura de `model` o `service` baja del 80 %.
 
 ## Ejecutar
@@ -124,7 +124,13 @@ Los errores siguen Problem Details (RFC 9457) con un campo `code` estable: `INVA
 `VALIDATION_ERROR`, `INVALID_OPTION`, `GAME_NOT_FOUND`, `ROOM_NOT_FOUND`, `GAME_FINISHED`,
 `QUESTION_NOT_CURRENT`, `ROOM_LOCKED` y `GAME_NOT_FINISHED`. Contrato completo con ejemplos:
 [`specs/001-escape-room-trivia-api/contracts/rest-api.md`](specs/001-escape-room-trivia-api/contracts/rest-api.md).
-Especificación OpenAPI generada: `/v3/api-docs`.
+Especificación OpenAPI generada: `/v3/api-docs`, y una copia exportada en
+[`docs/openapi.json`](docs/openapi.json) para revisar el contrato sin levantar la API (se puede
+importar en Postman o Insomnia). Swagger UI documenta cada campo de las respuestas y muestra un
+ejemplo real de cada código de error.
+
+Si cambia la API, `docs/openapi.json` se regenera con `./mvnw verify -Dopenapi.export=true`;
+`OpenApiContractTest` falla mientras el archivo esté desactualizado.
 
 ### Reglas principales
 
@@ -178,7 +184,7 @@ las fases del enunciado. Cada fase produjo un artefacto y un commit propio.
 | 2. Specification | `/speckit-specify` | [`docs/spec.md`](docs/spec.md): 19 SPEC con 48 criterios Dado/Cuando/Entonces |
 | 3. Clarification | `/speckit-clarify` | [`docs/clarifications.md`](docs/clarifications.md): 18 decisiones (CLR-001 a CLR-018) |
 | 4. Technical Plan | `/speckit-plan` | [`docs/plan.md`](docs/plan.md): organización MVC, contrato y estrategia de pruebas |
-| 5. Tasks | `/speckit-tasks` | [`docs/tasks.md`](docs/tasks.md): 47 tareas por historia de usuario |
+| 5. Tasks | `/speckit-tasks` | [`docs/tasks.md`](docs/tasks.md): 50 tareas por historia de usuario |
 | 6. Analysis | `/speckit-analyze` | [`docs/analysis.md`](docs/analysis.md): 9 hallazgos corregidos antes de implementar, y convergencia posterior |
 | 7. Implementation | `/speckit-implement` | `src/`: código y pruebas |
 | 8. Validation | — | [`docs/validation.md`](docs/validation.md): matriz RF → SPEC → tarea → prueba → resultado |

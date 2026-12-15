@@ -12,7 +12,7 @@ verifican y el resultado obtenido (constitución, principio V, y sección 8, Def
 | Verificación | Resultado |
 |---|---|
 | Build completo (`./mvnw verify`) | **BUILD SUCCESS** |
-| Pruebas automatizadas | **119 ejecutadas, 0 fallos, 0 errores, 0 omitidas** |
+| Pruebas automatizadas | **122 ejecutadas, 0 fallos, 0 errores, 0 omitidas** |
 | Criterios de aceptación con prueba | **48 / 48** (SPEC-001.1 a SPEC-019.2) |
 | Especificaciones verificadas | **19 / 19** |
 | Criterios de éxito | **7 / 7** (sección 5) |
@@ -21,7 +21,8 @@ verifican y el resultado obtenido (constitución, principio V, y sección 8, Def
 | Separación MVC | `ArchitectureTest`: 6 / 6 |
 | Escenarios manuales del quickstart contra la aplicación levantada | 8 / 8 |
 | Clave de respuesta ausente de los logs (constitución II) | Verificado (sección 6) |
-| Tareas | 47 / 47 completadas |
+| Documentación OpenAPI | Esquemas descritos, ejemplos de los 9 códigos de error verificados contra la API real, `docs/openapi.json` sincronizado (T048–T050) |
+| Tareas | 50 / 50 completadas |
 
 ## 2. Entorno
 
@@ -64,9 +65,9 @@ Rutas de prueba abreviadas: `GameTest` = `src/test/java/.../model/GameTest.java`
 | RT-004 Estado independiente | SPEC-017 | T011, T020, T039 | `GameServiceTest` (017.1, 017.2, 017.3 concurrente, 50 partidas en paralelo) | ✅ |
 | RT-006 Protección de respuestas | SPEC-018 | T019, T021, T038 | `AnswerProtectionIntegrationTest` (018.1, 018.2, 018.3), `GameApiIntegrationTest` (018.1 sala), `GameTest` (018.3), `ArchitectureTest` (DTOs sin clave) | ✅ |
 | RF-008 Partida inexistente | SPEC-019 | T012, T038, T041 | `GameServiceTest` (019.1), `GameApiIntegrationTest` (019.1, 019.2) | ✅ |
-| RF-009 Interacción mediante API | SPEC-001, 003, 011, 013–016 | T024, T036, T040 | `GameApiIntegrationTest` (contrato HTTP completo, Problem Details, OpenAPI) | ✅ |
+| RF-009 Interacción mediante API | SPEC-001, 003, 011, 013–016 | T024, T036, T040, T048–T050 | `GameApiIntegrationTest` (contrato HTTP completo, Problem Details, documentación OpenAPI y ejemplos de error contra respuestas reales), `OpenApiContractTest` (`docs/openapi.json` al día) | ✅ |
 | RF-010 Interfaz gráfica | — | — | Fuera de alcance (CLR-016) | N/A |
-| RT-005 Testing | Todas | T015–T019, T025, T026, T029–T031, T034, T035, T037–T039, T042 | 119 pruebas | ✅ |
+| RT-005 Testing | Todas | T015–T019, T025, T026, T029–T031, T034, T035, T037–T039, T042 | 122 pruebas | ✅ |
 
 ### Principios de la constitución verificados por pruebas
 
@@ -148,12 +149,13 @@ Reporte HTML: `target/site/jacoco/index.html` después de `./mvnw verify`.
 |---|---|---|---|
 | `ArchitectureTest` | 6 | 0 | 0 |
 | `AnswerProtectionIntegrationTest` | 3 | 0 | 0 |
-| `GameApiIntegrationTest` | 42 | 0 | 0 |
+| `GameApiIntegrationTest` | 44 | 0 | 0 |
+| `OpenApiContractTest` | 1 | 0 | 0 |
 | `GameTest` | 29 | 0 | 0 |
 | `OptionLetterTest` | 14 | 0 | 0 |
 | `QuestionBankTest` | 10 | 0 | 0 |
 | `GameServiceTest` | 15 | 0 | 0 |
-| **Total** | **119** | **0** | **0** |
+| **Total** | **122** | **0** | **0** |
 
 ## 9. Definición de terminado (constitución, sección 8)
 
@@ -161,6 +163,6 @@ Reporte HTML: `target/site/jacoco/index.html` después de `./mvnw verify`.
 |---|---|
 | 1. Cada tarea implementa SPEC identificadas y no agrega comportamiento no especificado | ✅ Las adiciones de la implementación (D1–D4 de `analysis.md` §8) se incorporaron al plan, al modelo de datos y al contrato |
 | 2. Respeta la separación de capas del principio III | ✅ `ArchitectureTest` |
-| 3. Tiene pruebas automatizadas que referencian sus SPEC y pasan | ✅ 119 pruebas; 48 / 48 criterios en `@DisplayName` |
+| 3. Tiene pruebas automatizadas que referencian sus SPEC y pasan | ✅ 122 pruebas; 48 / 48 criterios en `@DisplayName` |
 | 4. `./mvnw verify` sin fallos, con la regla de cobertura cumplida | ✅ |
-| 5. Marcada en `docs/tasks.md` y con commit que referencia la tarea | ✅ 47 / 47; commits `feat(T005-T016)`, `feat(T017-T041)`, etc. |
+| 5. Marcada en `docs/tasks.md` y con commit que referencia la tarea | ✅ 50 / 50; commits `feat(T005-T016)`, `feat(T017-T041)`, etc. |

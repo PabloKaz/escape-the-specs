@@ -1,0 +1,958 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "title" : "Escape the Specs API",
+    "description" : "Trivia en formato sala de escape sobre Spec-Driven Development. Cinco salas, quince preguntas y tres intentos por sala. Especificación: docs/spec.md",
+    "version" : "1.0.0"
+  },
+  "tags" : [ {
+    "name" : "Partidas",
+    "description" : "Iniciar, jugar y consultar partidas de Escape the Specs"
+  } ],
+  "paths" : {
+    "/api/v1/games" : {
+      "post" : {
+        "tags" : [ "Partidas" ],
+        "summary" : "Iniciar una partida",
+        "description" : "Crea una partida nueva en la Constitution Room, primera pregunta y 3 intentos. También se usa para volver a jugar. SPEC-001, SPEC-016.",
+        "operationId" : "startGame",
+        "responses" : {
+          "201" : {
+            "description" : "Partida creada, con su primera pregunta",
+            "headers" : {
+              "Location" : {
+                "description" : "URL de la partida creada",
+                "style" : "simple",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "/api/v1/games/3f0c7a52-2b7e-4d61-9a0e-1c4f2d5b8e90"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StartGameResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/games/{gameId}/answers" : {
+      "post" : {
+        "tags" : [ "Partidas" ],
+        "summary" : "Responder la pregunta actual",
+        "description" : "Valida la respuesta, actualiza la partida y devuelve la retroalimentación con la opción correcta de la pregunta respondida. Ningún error consume intentos. SPEC-004 a SPEC-010, SPEC-012, SPEC-013.",
+        "operationId" : "submitAnswer",
+        "parameters" : [ {
+          "name" : "gameId",
+          "in" : "path",
+          "description" : "Identificador de la partida (UUID)",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AnswerRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Respuesta procesada",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnswerFeedbackResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Cuerpo inválido, opción inválida o identificador sin formato UUID",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "VALIDATION_ERROR" : {
+                    "description" : "VALIDATION_ERROR",
+                    "value" : {
+                      "type" : "urn:escape-the-specs:problem:validation-error",
+                      "title" : "Solicitud inválida",
+                      "status" : 400,
+                      "detail" : "La opción es obligatoria.",
+                      "instance" : "/api/v1/games/3f0c7a52-2b7e-4d61-9a0e-1c4f2d5b8e90/answers",
+                      "code" : "VALIDATION_ERROR"
+                    }
+                  },
+                  "INVALID_OPTION" : {
+                    "description" : "INVALID_OPTION",
+                    "value" : {
+                      "type" : "urn:escape-the-specs:problem:invalid-option",
+                      "title" : "Opción inválida",
+                      "status" : 400,
+                      "detail" : "La opción 'E' no es válida. Elegí una de las opciones A, B, C o D.",
+                      "instance" : "/api/v1/games/3f0c7a52-2b7e-4d61-9a0e-1c4f2d5b8e90/answers",
+                      "code" : "INVALID_OPTION"
+                    }
+                  },
+                  "INVALID_GAME_ID" : {
+                    "description" : "INVALID_GAME_ID",
+                    "value" : {
+                      "type" : "urn:escape-the-specs:problem:invalid-game-id",
+                      "title" : "Identificador de partida inválido",
+                      "status" : 400,
+                      "detail" : "El identificador de partida 'abc' no tiene un formato válido (se espera un UUID).",
+                      "instance" : "/api/v1/games/abc",
+                      "code" : "INVALID_GAME_ID"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "La partida no existe",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "GAME_NOT_FOUND" : {
+                    "description" : "GAME_NOT_FOUND",
+                    "value" : {
+                      "type" : "urn:escape-the-specs:problem:game-not-found",
+                      "title" : "Partida inexistente",
+                      "status" : 404,
+                      "detail" : "No existe una partida con el identificador 3f0c7a52-2b7e-4d61-9a0e-1c4f2d5b8e90.",
+                      "instance" : "/api/v1/games/3f0c7a52-2b7e-4d61-9a0e-1c4f2d5b8e90",
+                      "code" : "GAME_NOT_FOUND"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "La partida terminó o la pregunta no es la actual",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "GAME_FINISHED" : {
+                    "description" : "GAME_FINISHED",
+                    "value" : {
+                      "type" : "urn:escape-the-specs:problem:game-finished",
+                      "title" : "Partida terminada",
+                      "status" : 409,
+                      "detail" : "La partida ya terminó: el laboratorio quedó bloqueado. Iniciá una partida nueva para volver a jugar.",
+                      "instance" : "/api/v1/games/3f0c7a52-2b7e-4d61-9a0e-1c4f2d5b8e90/answers",
+                      "code" : "GAME_FINISHED",
+                      "gameStatus" : "LOST"
+                    }
+                  },
+                  "QUESTION_NOT_CURRENT" : {
+                    "description" : "QUESTION_NOT_CURRENT",
+                    "value" : {
+                      "type" : "urn:escape-the-specs:problem:question-not-current",
+                      "title" : "Pregunta no vigente",
+                      "status" : 409,
+                      "detail" : "La pregunta Q07 no es la pregunta actual. La pregunta actual es Q01.",
+                      "instance" : "/api/v1/games/3f0c7a52-2b7e-4d61-9a0e-1c4f2d5b8e90/answers",
+                      "code" : "QUESTION_NOT_CURRENT",
+                      "currentQuestionId" : "Q01"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/games/{gameId}" : {
+      "get" : {
+        "tags" : [ "Partidas" ],
+        "summary" : "Consultar estado y progreso",
+        "description" : "SPEC-014, SPEC-019.",
+        "operationId" : "getGame",
+        "parameters" : [ {
+          "name" : "gameId",
+          "in" : "path",
+          "description" : "Identificador de la partida (UUID)",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Estado de la partida",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GameResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Identificador sin formato UUID",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "INVALID_GAME_ID" : {
+                    "description" : "INVALID_GAME_ID",
+                    "value" : {
+                      "type" : "urn:escape-the-specs:problem:invalid-game-id",
+                      "title" : "Identificador de partida inválido",
+                      "status" : 400,
+                      "detail" : "El identificador de partida 'abc' no tiene un formato válido (se espera un UUID).",
+                      "instance" : "/api/v1/games/abc",
+                      "code" : "INVALID_GAME_ID"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "La partida no existe",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "GAME_NOT_FOUND" : {
+                    "description" : "GAME_NOT_FOUND",
+                    "value" : {
+                      "type" : "urn:escape-the-specs:problem:game-not-found",
+                      "title" : "Partida inexistente",
+                      "status" : 404,
+                      "detail" : "No existe una partida con el identificador 3f0c7a52-2b7e-4d61-9a0e-1c4f2d5b8e90.",
+                      "instance" : "/api/v1/games/3f0c7a52-2b7e-4d61-9a0e-1c4f2d5b8e90",
+                      "code" : "GAME_NOT_FOUND"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/games/{gameId}/rooms/{roomNumber}" : {
+      "get" : {
+        "tags" : [ "Partidas" ],
+        "summary" : "Consultar una sala",
+        "description" : "Devuelve una sala completada o la actual; las bloqueadas no son accesibles. SPEC-011.",
+        "operationId" : "getRoom",
+        "parameters" : [ {
+          "name" : "gameId",
+          "in" : "path",
+          "description" : "Identificador de la partida (UUID)",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "roomNumber",
+          "in" : "path",
+          "description" : "Número de sala, de 1 a 5",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Sala accesible",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoomResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Identificador sin formato UUID o número de sala no entero",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "INVALID_GAME_ID" : {
+                    "description" : "INVALID_GAME_ID",
+                    "value" : {
+                      "type" : "urn:escape-the-specs:problem:invalid-game-id",
+                      "title" : "Identificador de partida inválido",
+                      "status" : 400,
+                      "detail" : "El identificador de partida 'abc' no tiene un formato válido (se espera un UUID).",
+                      "instance" : "/api/v1/games/abc",
+                      "code" : "INVALID_GAME_ID"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "La sala o la partida no existen",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "ROOM_NOT_FOUND" : {
+                    "description" : "ROOM_NOT_FOUND",
+                    "value" : {
+                      "type" : "urn:escape-the-specs:problem:room-not-found",
+                      "title" : "Sala inexistente",
+                      "status" : 404,
+                      "detail" : "La sala 6 no existe. Las salas van de la 1 a la 5.",
+                      "instance" : "/api/v1/games/3f0c7a52-2b7e-4d61-9a0e-1c4f2d5b8e90/rooms/6",
+                      "code" : "ROOM_NOT_FOUND"
+                    }
+                  },
+                  "GAME_NOT_FOUND" : {
+                    "description" : "GAME_NOT_FOUND",
+                    "value" : {
+                      "type" : "urn:escape-the-specs:problem:game-not-found",
+                      "title" : "Partida inexistente",
+                      "status" : 404,
+                      "detail" : "No existe una partida con el identificador 3f0c7a52-2b7e-4d61-9a0e-1c4f2d5b8e90.",
+                      "instance" : "/api/v1/games/3f0c7a52-2b7e-4d61-9a0e-1c4f2d5b8e90",
+                      "code" : "GAME_NOT_FOUND"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "La sala está bloqueada",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "ROOM_LOCKED" : {
+                    "description" : "ROOM_LOCKED",
+                    "value" : {
+                      "type" : "urn:escape-the-specs:problem:room-locked",
+                      "title" : "Sala bloqueada",
+                      "status" : 409,
+                      "detail" : "La sala 3 (Clarification Room) está bloqueada. Completá la sala actual para desbloquearla.",
+                      "instance" : "/api/v1/games/3f0c7a52-2b7e-4d61-9a0e-1c4f2d5b8e90/rooms/3",
+                      "code" : "ROOM_LOCKED"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/games/{gameId}/result" : {
+      "get" : {
+        "tags" : [ "Partidas" ],
+        "summary" : "Consultar el resultado final",
+        "description" : "SPEC-015.",
+        "operationId" : "getFinalResult",
+        "parameters" : [ {
+          "name" : "gameId",
+          "in" : "path",
+          "description" : "Identificador de la partida (UUID)",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Resultado de la partida terminada",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FinalResultResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Identificador sin formato UUID",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "INVALID_GAME_ID" : {
+                    "description" : "INVALID_GAME_ID",
+                    "value" : {
+                      "type" : "urn:escape-the-specs:problem:invalid-game-id",
+                      "title" : "Identificador de partida inválido",
+                      "status" : 400,
+                      "detail" : "El identificador de partida 'abc' no tiene un formato válido (se espera un UUID).",
+                      "instance" : "/api/v1/games/abc",
+                      "code" : "INVALID_GAME_ID"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "La partida no existe",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "GAME_NOT_FOUND" : {
+                    "description" : "GAME_NOT_FOUND",
+                    "value" : {
+                      "type" : "urn:escape-the-specs:problem:game-not-found",
+                      "title" : "Partida inexistente",
+                      "status" : 404,
+                      "detail" : "No existe una partida con el identificador 3f0c7a52-2b7e-4d61-9a0e-1c4f2d5b8e90.",
+                      "instance" : "/api/v1/games/3f0c7a52-2b7e-4d61-9a0e-1c4f2d5b8e90",
+                      "code" : "GAME_NOT_FOUND"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "La partida sigue en curso",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "GAME_NOT_FINISHED" : {
+                    "description" : "GAME_NOT_FINISHED",
+                    "value" : {
+                      "type" : "urn:escape-the-specs:problem:game-not-finished",
+                      "title" : "Partida en curso",
+                      "status" : 409,
+                      "detail" : "La partida 3f0c7a52-2b7e-4d61-9a0e-1c4f2d5b8e90 todavía está en curso: el resultado final estará disponible cuando termine. Consultá el progreso para ver su estado actual.",
+                      "instance" : "/api/v1/games/3f0c7a52-2b7e-4d61-9a0e-1c4f2d5b8e90/result",
+                      "code" : "GAME_NOT_FINISHED"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/games/{gameId}/current-question" : {
+      "get" : {
+        "tags" : [ "Partidas" ],
+        "summary" : "Consultar la pregunta actual",
+        "description" : "Enunciado y opciones A–D, nunca la respuesta correcta. SPEC-003, SPEC-018.",
+        "operationId" : "getCurrentQuestion",
+        "parameters" : [ {
+          "name" : "gameId",
+          "in" : "path",
+          "description" : "Identificador de la partida (UUID)",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Pregunta actual",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuestionResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Identificador sin formato UUID",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "INVALID_GAME_ID" : {
+                    "description" : "INVALID_GAME_ID",
+                    "value" : {
+                      "type" : "urn:escape-the-specs:problem:invalid-game-id",
+                      "title" : "Identificador de partida inválido",
+                      "status" : 400,
+                      "detail" : "El identificador de partida 'abc' no tiene un formato válido (se espera un UUID).",
+                      "instance" : "/api/v1/games/abc",
+                      "code" : "INVALID_GAME_ID"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "La partida no existe",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "GAME_NOT_FOUND" : {
+                    "description" : "GAME_NOT_FOUND",
+                    "value" : {
+                      "type" : "urn:escape-the-specs:problem:game-not-found",
+                      "title" : "Partida inexistente",
+                      "status" : 404,
+                      "detail" : "No existe una partida con el identificador 3f0c7a52-2b7e-4d61-9a0e-1c4f2d5b8e90.",
+                      "instance" : "/api/v1/games/3f0c7a52-2b7e-4d61-9a0e-1c4f2d5b8e90",
+                      "code" : "GAME_NOT_FOUND"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "La partida terminó: no hay pregunta actual",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                },
+                "examples" : {
+                  "GAME_FINISHED" : {
+                    "description" : "GAME_FINISHED",
+                    "value" : {
+                      "type" : "urn:escape-the-specs:problem:game-finished",
+                      "title" : "Partida terminada",
+                      "status" : 409,
+                      "detail" : "La partida ya terminó: el laboratorio quedó bloqueado. Iniciá una partida nueva para volver a jugar.",
+                      "instance" : "/api/v1/games/3f0c7a52-2b7e-4d61-9a0e-1c4f2d5b8e90/answers",
+                      "code" : "GAME_FINISHED",
+                      "gameStatus" : "LOST"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "GameResponse" : {
+        "type" : "object",
+        "description" : "Estado y progreso de una partida",
+        "properties" : {
+          "gameId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Identificador de la partida",
+            "example" : "3f0c7a52-2b7e-4d61-9a0e-1c4f2d5b8e90"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "Estado de la partida",
+            "enum" : [ "IN_PROGRESS", "WON", "LOST" ],
+            "example" : "IN_PROGRESS"
+          },
+          "currentRoom" : {
+            "$ref" : "#/components/schemas/RoomSummaryResponse",
+            "description" : "Sala actual, o la sala donde terminó la partida"
+          },
+          "currentQuestionId" : {
+            "type" : "string",
+            "description" : "Pregunta actual; null si la partida terminó",
+            "example" : "Q01"
+          },
+          "currentQuestionNumber" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Número de la pregunta actual (1–15); null si la partida terminó",
+            "example" : 1
+          },
+          "positionInRoom" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Posición de la pregunta actual en su sala (1–3); null si la partida terminó",
+            "example" : 1
+          },
+          "remainingAttempts" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Intentos que quedan en la sala actual",
+            "example" : 3
+          },
+          "completedQuestionIds" : {
+            "type" : "array",
+            "description" : "Preguntas respondidas correctamente, en orden",
+            "example" : [ "Q01", "Q02" ],
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "completedQuestionsCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Cantidad de preguntas respondidas correctamente",
+            "example" : 2
+          },
+          "completedRoomsCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Cantidad de salas completadas",
+            "example" : 0
+          },
+          "lastAnswer" : {
+            "$ref" : "#/components/schemas/LastAnswerResponse",
+            "description" : "Última respuesta procesada; null si todavía no se respondió"
+          },
+          "message" : {
+            "type" : "string",
+            "description" : "Mensaje para el jugador según el estado",
+            "example" : "Estás en la Constitution Room, pregunta 3 de 3. Te quedan 2 intentos en esta sala."
+          }
+        }
+      },
+      "LastAnswerResponse" : {
+        "type" : "object",
+        "description" : "Resultado de la última respuesta procesada. La opción correcta ya fue revelada al responder.",
+        "properties" : {
+          "questionId" : {
+            "type" : "string",
+            "description" : "Pregunta respondida",
+            "example" : "Q01"
+          },
+          "selectedOption" : {
+            "type" : "string",
+            "description" : "Opción elegida por el jugador",
+            "example" : "A"
+          },
+          "correct" : {
+            "type" : "boolean",
+            "description" : "Si la respuesta fue correcta",
+            "example" : false
+          },
+          "correctOption" : {
+            "$ref" : "#/components/schemas/OptionResponse",
+            "description" : "Opción correcta de la pregunta respondida"
+          }
+        }
+      },
+      "OptionResponse" : {
+        "type" : "object",
+        "description" : "Opción de respuesta de una pregunta",
+        "properties" : {
+          "letter" : {
+            "type" : "string",
+            "description" : "Letra de la opción",
+            "enum" : [ "A", "B", "C", "D" ],
+            "example" : "B"
+          },
+          "text" : {
+            "type" : "string",
+            "description" : "Texto de la opción",
+            "example" : "Establecer los principios, estándares y restricciones que guiarán el desarrollo."
+          }
+        }
+      },
+      "QuestionResponse" : {
+        "type" : "object",
+        "description" : "Pregunta actual. Nunca incluye la opción correcta.",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Identificador de la pregunta; se envía al responder",
+            "example" : "Q01"
+          },
+          "number" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Número de la pregunta en la partida, de 1 a 15",
+            "example" : 1
+          },
+          "roomNumber" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Número de la sala a la que pertenece",
+            "example" : 1
+          },
+          "roomName" : {
+            "type" : "string",
+            "description" : "Nombre de la sala a la que pertenece",
+            "example" : "Constitution Room"
+          },
+          "positionInRoom" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Posición de la pregunta dentro de la sala, de 1 a 3",
+            "example" : 1
+          },
+          "statement" : {
+            "type" : "string",
+            "description" : "Enunciado",
+            "example" : "¿Cuál es el propósito principal de una Constitution en SDD?"
+          },
+          "options" : {
+            "type" : "array",
+            "description" : "Las cuatro opciones, en orden A, B, C y D",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionResponse"
+            }
+          }
+        }
+      },
+      "RoomSummaryResponse" : {
+        "type" : "object",
+        "description" : "Sala del laboratorio",
+        "properties" : {
+          "number" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Número de sala, de 1 a 5",
+            "example" : 1
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Nombre de la sala",
+            "example" : "Constitution Room"
+          },
+          "theme" : {
+            "type" : "string",
+            "description" : "Temática de las preguntas de la sala",
+            "example" : "Principios y restricciones"
+          }
+        }
+      },
+      "StartGameResponse" : {
+        "type" : "object",
+        "description" : "Partida recién creada y su primera pregunta",
+        "properties" : {
+          "game" : {
+            "$ref" : "#/components/schemas/GameResponse",
+            "description" : "Estado inicial de la partida"
+          },
+          "currentQuestion" : {
+            "$ref" : "#/components/schemas/QuestionResponse",
+            "description" : "Primera pregunta (Q01)"
+          }
+        }
+      },
+      "AnswerRequest" : {
+        "type" : "object",
+        "description" : "Respuesta del jugador a la pregunta actual",
+        "properties" : {
+          "questionId" : {
+            "type" : "string",
+            "description" : "Identificador de la pregunta que se responde",
+            "example" : "Q01",
+            "minLength" : 1
+          },
+          "option" : {
+            "type" : "string",
+            "description" : "Opción elegida: A, B, C o D (sin distinguir mayúsculas)",
+            "example" : "B",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "option", "questionId" ]
+      },
+      "ProblemDetail" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "detail" : {
+            "type" : "string"
+          },
+          "instance" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "properties" : {
+            "type" : "object",
+            "additionalProperties" : { }
+          }
+        }
+      },
+      "AnswerFeedbackResponse" : {
+        "type" : "object",
+        "description" : "Retroalimentación de una respuesta procesada, con el estado resultante de la partida",
+        "properties" : {
+          "gameId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Identificador de la partida",
+            "example" : "3f0c7a52-2b7e-4d61-9a0e-1c4f2d5b8e90"
+          },
+          "questionId" : {
+            "type" : "string",
+            "description" : "Pregunta respondida",
+            "example" : "Q01"
+          },
+          "selectedOption" : {
+            "type" : "string",
+            "description" : "Opción elegida, ya normalizada a mayúscula",
+            "example" : "A"
+          },
+          "correct" : {
+            "type" : "boolean",
+            "description" : "Si la respuesta fue correcta",
+            "example" : false
+          },
+          "correctOption" : {
+            "$ref" : "#/components/schemas/OptionResponse",
+            "description" : "Opción correcta de la pregunta respondida, revelada después de responder"
+          },
+          "remainingAttempts" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Intentos que quedan en la sala actual",
+            "example" : 2
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "Estado de la partida después de responder",
+            "enum" : [ "IN_PROGRESS", "WON", "LOST" ],
+            "example" : "IN_PROGRESS"
+          },
+          "currentRoomNumber" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Sala actual después de responder",
+            "example" : 1
+          },
+          "currentQuestionId" : {
+            "type" : "string",
+            "description" : "Pregunta actual después de responder; null si la partida terminó",
+            "example" : "Q01"
+          },
+          "completedRoomsCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Salas completadas después de responder",
+            "example" : 0
+          },
+          "roomCompleted" : {
+            "type" : "boolean",
+            "description" : "Si esta respuesta completó una sala",
+            "example" : false
+          },
+          "message" : {
+            "type" : "string",
+            "description" : "Mensaje para el jugador",
+            "example" : "Respuesta incorrecta. La opción correcta era B. Te quedan 2 intentos en esta sala."
+          }
+        }
+      },
+      "RoomResponse" : {
+        "type" : "object",
+        "description" : "Sala accesible de la partida. Las salas bloqueadas no se devuelven (409 ROOM_LOCKED).",
+        "properties" : {
+          "number" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Número de sala, de 1 a 5",
+            "example" : 1
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Nombre de la sala",
+            "example" : "Constitution Room"
+          },
+          "theme" : {
+            "type" : "string",
+            "description" : "Temática de las preguntas de la sala",
+            "example" : "Principios y restricciones"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "COMPLETED si sus tres preguntas se respondieron bien; CURRENT si es la sala actual",
+            "enum" : [ "COMPLETED", "CURRENT" ],
+            "example" : "COMPLETED"
+          }
+        }
+      },
+      "FinalResultResponse" : {
+        "type" : "object",
+        "description" : "Resultado de una partida terminada",
+        "properties" : {
+          "gameId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Identificador de la partida",
+            "example" : "3f0c7a52-2b7e-4d61-9a0e-1c4f2d5b8e90"
+          },
+          "result" : {
+            "type" : "string",
+            "description" : "Resultado",
+            "enum" : [ "WON", "LOST" ],
+            "example" : "LOST"
+          },
+          "completedRoomsCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Cantidad de salas completadas",
+            "example" : 2
+          },
+          "message" : {
+            "type" : "string",
+            "description" : "Mensaje final para el jugador",
+            "example" : "El laboratorio quedó bloqueado en la Clarification Room."
+          }
+        }
+      }
+    }
+  }
+}

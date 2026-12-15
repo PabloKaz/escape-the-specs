@@ -548,6 +548,68 @@ class GameApiIntegrationTest {
                 .andExpect(jsonPath("$.detail").value(containsString("está bloqueada")));
     }
 
+    @Nested
+    @DisplayName("Documentación OpenAPI (T049)")
+    class OpenApiDocumentation {
+
+        private static final String SAMPLE_GAME_ID = "3f0c7a52-2b7e-4d61-9a0e-1c4f2d5b8e90";
+
+        @Test
+        @DisplayName("RF-009: /v3/api-docs publica descripciones de los DTOs y ejemplos de cada código de error")
+        void publishesSchemasAndErrorExamples() throws Exception {
+            String errors = "$.paths['/api/v1/games/{gameId}%s'].%s.responses['%s'].content['application/problem+json'].examples.%s";
+            api.fetch("/v3/api-docs").andExpect(status().isOk())
+                    .andExpect(jsonPath("$.components.schemas.GameResponse.properties.remainingAttempts.description").isNotEmpty())
+                    .andExpect(jsonPath("$.components.schemas.AnswerFeedbackResponse.properties.correctOption.description").isNotEmpty())
+                    .andExpect(jsonPath("$.components.schemas.QuestionResponse.description").value(containsString("Nunca incluye")))
+                    .andExpect(jsonPath("$.paths['/api/v1/games'].post.responses['201'].headers.Location").exists())
+                    .andExpect(jsonPath(errors.formatted("", "get", "400", "INVALID_GAME_ID")).exists())
+                    .andExpect(jsonPath(errors.formatted("", "get", "404", "GAME_NOT_FOUND")).exists())
+                    .andExpect(jsonPath(errors.formatted("/current-question", "get", "409", "GAME_FINISHED")).exists())
+                    .andExpect(jsonPath(errors.formatted("/answers", "post", "400", "VALIDATION_ERROR")).exists())
+                    .andExpect(jsonPath(errors.formatted("/answers", "post", "400", "INVALID_OPTION")).exists())
+                    .andExpect(jsonPath(errors.formatted("/answers", "post", "409", "QUESTION_NOT_CURRENT")).exists())
+                    .andExpect(jsonPath(errors.formatted("/rooms/{roomNumber}", "get", "404", "ROOM_NOT_FOUND")).exists())
+                    .andExpect(jsonPath(errors.formatted("/rooms/{roomNumber}", "get", "409", "ROOM_LOCKED")).exists())
+                    .andExpect(jsonPath(errors.formatted("/result", "get", "409", "GAME_NOT_FINISHED")).exists());
+        }
+
+        @Test
+        @DisplayName("RF-009: cada ejemplo de error documentado coincide con el error que devuelve la API")
+        void errorExamplesMatchRealResponses() throws Exception {
+            String inProgress = api.startGame();
+            String lost = lostGame();
+
+            assertMatches(GameController.EXAMPLE_INVALID_GAME_ID, api.game("abc"));
+            assertMatches(GameController.EXAMPLE_GAME_NOT_FOUND, api.game(SAMPLE_GAME_ID));
+            assertMatches(GameController.EXAMPLE_GAME_FINISHED, api.answer(lost, "Q01", "B"));
+            assertMatches(GameController.EXAMPLE_VALIDATION_ERROR, api.answerRaw(inProgress, "{\"questionId\":\"Q01\"}"));
+            assertMatches(GameController.EXAMPLE_INVALID_OPTION, api.answer(inProgress, "Q01", "E"));
+            assertMatches(GameController.EXAMPLE_QUESTION_NOT_CURRENT, api.answer(inProgress, "Q07", "B"));
+            assertMatches(GameController.EXAMPLE_ROOM_LOCKED, api.room(inProgress, 3));
+            assertMatches(GameController.EXAMPLE_ROOM_NOT_FOUND, api.room(inProgress, 6));
+            assertMatches(GameController.EXAMPLE_GAME_NOT_FINISHED, api.result(inProgress));
+        }
+
+        /**
+         * Compara todos los campos del ejemplo con la respuesta real. Los valores que contienen el
+         * identificador de ejemplo varían con cada partida, salvo en GAME_NOT_FOUND, donde la prueba
+         * usa ese mismo identificador.
+         */
+        private void assertMatches(String example, ResultActions actual) {
+            Map<String, Object> expected = JsonPath.read(example, "$");
+            Map<String, Object> real = JsonPath.read(ApiClient.body(actual), "$");
+            Object code = expected.get("code");
+            assertThat(real.keySet()).as("campos de %s", code).isEqualTo(expected.keySet());
+            expected.forEach((key, value) -> {
+                boolean variesPerGame = String.valueOf(value).contains(SAMPLE_GAME_ID) && !"GAME_NOT_FOUND".equals(code);
+                if (!variesPerGame) {
+                    assertThat(real.get(key)).as("%s.%s", code, key).isEqualTo(value);
+                }
+            });
+        }
+    }
+
     @Test
     @DisplayName("Constitución, sección 4: la documentación OpenAPI y Swagger UI están disponibles")
     void openApiDocs() throws Exception {

@@ -142,7 +142,10 @@ GameController ── GameMapper.toFeedback(...) ──► 200 AnswerFeedbackRes
 ## 5. Contrato de la API
 
 Prefijo `/api/v1`. JSON en `camelCase`. Detalle completo de campos y ejemplos en
-`contracts/rest-api.md`; documentación interactiva en `/swagger-ui.html` y `/v3/api-docs`.
+`contracts/rest-api.md`; documentación interactiva en `/swagger-ui.html` y `/v3/api-docs`. Los DTOs
+de respuesta describen cada campo con `@Schema`, cada respuesta de error tiene un ejemplo Problem
+Details verificado contra la API real, y la especificación se exporta a `docs/openapi.json`
+(T048–T050).
 
 ### 5.1 Endpoints
 
