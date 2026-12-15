@@ -1,0 +1,205 @@
+{
+    "source":  "Prueba: id duplicado",
+    "rooms":  [
+                  {
+                      "number":  1,
+                      "name":  "Constitution Room",
+                      "theme":  "Principios y restricciones",
+                      "questions":  [
+                                        {
+                                            "id":  "Q01",
+                                            "statement":  "¿Cuál es el propósito principal de una Constitution en SDD?",
+                                            "options":  {
+                                                            "A":  "Definir las tareas que deben implementar los desarrolladores.",
+                                                            "B":  "Establecer los principios, estándares y restricciones que guiarán el desarrollo.",
+                                                            "C":  "Documentar los endpoints de la aplicación.",
+                                                            "D":  "Registrar los resultados de las pruebas."
+                                                        },
+                                            "correct":  "B"
+                                        },
+                                        {
+                                            "id":  "Q02",
+                                            "statement":  "¿Cuál de los siguientes elementos corresponde a una Constitution?",
+                                            "options":  {
+                                                            "A":  "Una lista de errores encontrados durante las pruebas.",
+                                                            "B":  "Una descripción detallada de cada endpoint REST.",
+                                                            "C":  "Una regla que establece que toda funcionalidad debe contar con pruebas automatizadas.",
+                                                            "D":  "Una lista de tareas pendientes de implementación."
+                                                        },
+                                            "correct":  "C"
+                                        },
+                                        {
+                                            "id":  "Q03",
+                                            "statement":  "Durante la implementación, una herramienta de IA propone una solución que contradice un principio establecido en la Constitution. ¿Qué debería hacerse?",
+                                            "options":  {
+                                                            "A":  "Aceptar la solución porque fue generada por IA.",
+                                                            "B":  "Ignorar la Constitution si el código funciona.",
+                                                            "C":  "Eliminar el principio que genera el conflicto.",
+                                                            "D":  "Revisar la solución y asegurar que respete los principios establecidos o gestionar explícitamente una modificación justificada."
+                                                        },
+                                            "correct":  "D"
+                                        }
+                                    ]
+                  },
+                  {
+                      "number":  2,
+                      "name":  "Specification Room",
+                      "theme":  "Requerimientos y especificaciones",
+                      "questions":  [
+                                        {
+                                            "id":  "Q01",
+                                            "statement":  "¿Cuál es el objetivo principal de una especificación funcional en SDD?",
+                                            "options":  {
+                                                            "A":  "Definir qué debe hacer el sistema y cómo verificar su comportamiento.",
+                                                            "B":  "Determinar qué clases Java deben implementarse.",
+                                                            "C":  "Seleccionar las dependencias del proyecto.",
+                                                            "D":  "Generar automáticamente el código fuente."
+                                                        },
+                                            "correct":  "A"
+                                        },
+                                        {
+                                            "id":  "Q05",
+                                            "statement":  "¿Cuál de los siguientes es el mejor ejemplo de un criterio de aceptación verificable?",
+                                            "options":  {
+                                                            "A":  "El sistema debe ser rápido y fácil de utilizar.",
+                                                            "B":  "El sistema debe tener una arquitectura moderna.",
+                                                            "C":  "Cuando un usuario ingresa una contraseña incorrecta tres veces consecutivas, su cuenta debe bloquearse durante cinco minutos.",
+                                                            "D":  "El sistema debe funcionar correctamente."
+                                                        },
+                                            "correct":  "C"
+                                        },
+                                        {
+                                            "id":  "Q06",
+                                            "statement":  "Durante la elaboración de una especificación, el equipo comienza a definir clases, métodos y estructuras internas antes de aclarar el comportamiento esperado. ¿Qué principio de SDD podría estar incumpliendo?",
+                                            "options":  {
+                                                            "A":  "Priorizar la implementación sobre los requerimientos.",
+                                                            "B":  "Separar el QUÉ debe hacer el sistema del CÓMO se implementará.",
+                                                            "C":  "Evitar la documentación técnica.",
+                                                            "D":  "Generar las tareas antes de definir los requerimientos."
+                                                        },
+                                            "correct":  "B"
+                                        }
+                                    ]
+                  },
+                  {
+                      "number":  3,
+                      "name":  "Clarification Room",
+                      "theme":  "Ambigüedades y clarificaciones",
+                      "questions":  [
+                                        {
+                                            "id":  "Q07",
+                                            "statement":  "El cliente solicita: «El sistema debe permitir que los usuarios realicen reservas de manera eficiente». ¿Cuál sería la mejor acción inicial?",
+                                            "options":  {
+                                                            "A":  "Implementar inmediatamente un endpoint de reservas.",
+                                                            "B":  "Solicitar aclaraciones sobre las reglas de reserva y qué significa eficiencia en este contexto.",
+                                                            "C":  "Elegir una arquitectura de microservicios.",
+                                                            "D":  "Generar automáticamente las clases del dominio."
+                                                        },
+                                            "correct":  "B"
+                                        },
+                                        {
+                                            "id":  "Q08",
+                                            "statement":  "Durante la fase de clarificación se detectan dos requerimientos contradictorios. ¿Qué debería hacerse?",
+                                            "options":  {
+                                                            "A":  "Implementar ambos y permitir que el sistema decida.",
+                                                            "B":  "Ignorar el requerimiento menos importante.",
+                                                            "C":  "Resolver la contradicción con los responsables del requerimiento y actualizar la especificación.",
+                                                            "D":  "Continuar con la implementación y resolverlo durante las pruebas."
+                                                        },
+                                            "correct":  "C"
+                                        },
+                                        {
+                                            "id":  "Q09",
+                                            "statement":  "¿Por qué es importante resolver ambigüedades antes de implementar?",
+                                            "options":  {
+                                                            "A":  "Porque permite eliminar completamente la necesidad de testing.",
+                                                            "B":  "Porque garantiza que nunca habrá cambios de requerimientos.",
+                                                            "C":  "Porque evita utilizar herramientas de IA.",
+                                                            "D":  "Porque reduce el riesgo de implementar comportamientos incorrectos basados en suposiciones."
+                                                        },
+                                            "correct":  "D"
+                                        }
+                                    ]
+                  },
+                  {
+                      "number":  4,
+                      "name":  "Planning Room",
+                      "theme":  "Planificación y tareas",
+                      "questions":  [
+                                        {
+                                            "id":  "Q10",
+                                            "statement":  "¿Cuál es el propósito principal del Technical Plan?",
+                                            "options":  {
+                                                            "A":  "Documentar exclusivamente los resultados de testing.",
+                                                            "B":  "Definir cómo se implementará técnicamente la solución respetando las especificaciones y restricciones.",
+                                                            "C":  "Reemplazar los requerimientos funcionales.",
+                                                            "D":  "Registrar únicamente las tareas completadas."
+                                                        },
+                                            "correct":  "B"
+                                        },
+                                        {
+                                            "id":  "Q11",
+                                            "statement":  "¿Cuál de las siguientes secuencias representa mejor un proceso SDD?",
+                                            "options":  {
+                                                            "A":  "Implementación → Testing → Specification → Planning.",
+                                                            "B":  "Tasks → Implementation → Constitution → Specification.",
+                                                            "C":  "Constitution → Specification → Clarification → Planning → Tasks → Implementation → Validation.",
+                                                            "D":  "Implementation → Constitution → Tasks → Testing."
+                                                        },
+                                            "correct":  "C"
+                                        },
+                                        {
+                                            "id":  "Q12",
+                                            "statement":  "¿Por qué es importante dividir el plan técnico en tareas concretas?",
+                                            "options":  {
+                                                            "A":  "Porque permite organizar el trabajo, identificar dependencias y verificar el avance de la implementación.",
+                                                            "B":  "Porque elimina la necesidad de revisar el código.",
+                                                            "C":  "Porque garantiza que la IA nunca cometerá errores.",
+                                                            "D":  "Porque reemplaza los criterios de aceptación."
+                                                        },
+                                            "correct":  "A"
+                                        }
+                                    ]
+                  },
+                  {
+                      "number":  5,
+                      "name":  "Validation Room",
+                      "theme":  "Consistencia, implementación y validación",
+                      "questions":  [
+                                        {
+                                            "id":  "Q13",
+                                            "statement":  "Una funcionalidad fue implementada y todas sus pruebas unitarias pasan, pero su comportamiento contradice la especificación aprobada. ¿Qué debería hacerse?",
+                                            "options":  {
+                                                            "A":  "Considerar la funcionalidad terminada porque las pruebas pasan.",
+                                                            "B":  "Eliminar la especificación original.",
+                                                            "C":  "Revisar la discrepancia y corregir la implementación o gestionar formalmente un cambio de especificación.",
+                                                            "D":  "Ignorar la discrepancia si no produce errores."
+                                                        },
+                                            "correct":  "C"
+                                        },
+                                        {
+                                            "id":  "Q14",
+                                            "statement":  "¿Cuál es el objetivo de analizar la consistencia entre Specification, Plan y Tasks?",
+                                            "options":  {
+                                                            "A":  "Verificar que todos los archivos tengan aproximadamente la misma cantidad de líneas.",
+                                                            "B":  "Identificar contradicciones, omisiones y problemas de trazabilidad antes de implementar.",
+                                                            "C":  "Asegurar que todas las tareas utilicen el mismo lenguaje de programación.",
+                                                            "D":  "Reemplazar las pruebas automatizadas."
+                                                        },
+                                            "correct":  "B"
+                                        },
+                                        {
+                                            "id":  "Q15",
+                                            "statement":  "Durante el desarrollo, un agente de IA genera código adicional que no está contemplado en las especificaciones. ¿Cuál es la acción más adecuada?",
+                                            "options":  {
+                                                            "A":  "Aceptarlo porque agrega funcionalidades.",
+                                                            "B":  "Mantenerlo siempre que compile correctamente.",
+                                                            "C":  "Eliminar todas las especificaciones y comenzar nuevamente.",
+                                                            "D":  "Revisar el comportamiento adicional y determinar si debe eliminarse o incorporarse mediante un cambio de especificación aprobado."
+                                                        },
+                                            "correct":  "D"
+                                        }
+                                    ]
+                  }
+              ]
+}
