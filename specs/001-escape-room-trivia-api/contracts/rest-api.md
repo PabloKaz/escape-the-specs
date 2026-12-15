@@ -1,6 +1,6 @@
 # Contrato de la API REST: Escape the Specs v1
 
-Base: `http://localhost:8080/api/v1` · Formato: JSON (UTF-8) · Errores: Problem Details (RFC 9457)
+Base: `http://localhost:8080/api/v1` · Formato: JSON (`charset=UTF-8`) · Errores: Problem Details (RFC 9457)
 · Especificación OpenAPI generada: `/v3/api-docs` · Swagger UI: `/swagger-ui.html`
 
 ## 1. Iniciar partida — `POST /games`
@@ -89,12 +89,13 @@ Respuesta `200`:
 ```
 
 Mensajes según el caso: acierto ("¡Correcto! ..."), sala completada ("... La puerta se abre: entrás
-a la Specification Room. Tus intentos vuelven a 3."), victoria ("¡Escapaste del laboratorio!
-Respondiste correctamente las 15 preguntas.") y derrota ("Te quedaste sin intentos. El laboratorio
+a la Specification Room. Tus intentos vuelven a 3."), victoria ("¡Correcto! ¡Escapaste del laboratorio!
+Completaste las 5 salas.") y derrota ("Te quedaste sin intentos. El laboratorio
 quedó bloqueado.").
 
 Errores: `400 VALIDATION_ERROR` (falta un campo), `400 INVALID_OPTION`, `404 GAME_NOT_FOUND`,
-`409 QUESTION_NOT_CURRENT`, `409 GAME_FINISHED`. Ninguno modifica la partida.
+`409 QUESTION_NOT_CURRENT` (incluye `currentQuestionId`), `409 GAME_FINISHED` (incluye
+`gameStatus`). Ninguno modifica la partida.
 
 ## 5. Sala — `GET /games/{gameId}/rooms/{roomNumber}`
 
@@ -137,3 +138,6 @@ Partida en curso → `409 GAME_NOT_FINISHED`.
 | `INVALID_GAME_ID`, `VALIDATION_ERROR`, `INVALID_OPTION` | 400 |
 | `GAME_NOT_FOUND`, `ROOM_NOT_FOUND` | 404 |
 | `GAME_FINISHED`, `QUESTION_NOT_CURRENT`, `ROOM_LOCKED`, `GAME_NOT_FINISHED` | 409 |
+
+Todas las respuestas (éxito y error) declaran `charset=UTF-8` en `Content-Type`. Un número de sala
+que no es entero (`/rooms/tres`) devuelve `400 VALIDATION_ERROR`.

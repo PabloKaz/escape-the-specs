@@ -86,6 +86,9 @@ Sin violaciones: la sección *Seguimiento de complejidad* queda vacía.
   con `GameMapper` y fija el código HTTP. No contiene reglas de juego.
 - `ApiExceptionHandler` (`@RestControllerAdvice`): traduce excepciones de dominio y de validación a
   Problem Details (RFC 9457) con un campo `code` estable (sección 5.3).
+- `Utf8ResponseAdvice` (`@RestControllerAdvice`): declara `charset=UTF-8` en las respuestas JSON y
+  Problem Details para que todos los clientes muestren bien los acentos (agregado en la convergencia,
+  `analysis.md` §8, D2).
 
 **Service** (`com.javasharks.escapethespecs.service`)
 
@@ -102,7 +105,8 @@ Sin violaciones: la sección *Seguimiento de complejidad* queda vacía.
 - `Room`, `Question`, `Option`: banco de preguntas inmutable (`record`).
 - `OptionLetter` (A–D, con interpretación tolerante, CLR-011), `GameStatus` (`IN_PROGRESS`, `WON`,
   `LOST`), `RoomStatus` (`COMPLETED`, `CURRENT`, `LOCKED`), `AnswerOutcome` (resultado de una
-  respuesta procesada).
+  respuesta procesada), `GameSnapshot` (lectura atómica del estado) y `RoomAccess` (sala con su
+  estado).
 
 **Componentes auxiliares**
 
@@ -182,7 +186,9 @@ Cuerpo: `type`, `title`, `status`, `detail`, `instance` y la propiedad adicional
 | `ROOM_LOCKED` | 409 | Consulta de una sala bloqueada | SPEC-011 / CLR-003 |
 | `GAME_NOT_FINISHED` | 409 | Resultado final de una partida en curso | SPEC-015 / CLR-007 |
 
-Las respuestas de error 409 sobre partidas terminadas incluyen además `gameStatus`.
+Las respuestas de error 409 sobre partidas terminadas incluyen además `gameStatus`, y las de
+`QUESTION_NOT_CURRENT` incluyen `currentQuestionId`. Un número de sala que no es entero se
+rechaza con `400 VALIDATION_ERROR`.
 
 ## 6. Diseño del dominio
 
@@ -260,7 +266,7 @@ specs/001-escape-room-trivia-api/   # espacio de trabajo de Spec Kit
 pom.xml  mvnw  mvnw.cmd  .mvn/wrapper/
 src/main/java/com/javasharks/escapethespecs/
 ├── EscapeTheSpecsApplication.java   (incluye @OpenAPIDefinition)
-├── controller/   GameController.java, ApiExceptionHandler.java
+├── controller/   GameController.java, ApiExceptionHandler.java, Utf8ResponseAdvice.java
 ├── service/      GameService.java
 ├── model/        Game.java, Room.java, Question.java, Option.java, OptionLetter.java,
 │                 GameStatus.java, RoomStatus.java, AnswerOutcome.java

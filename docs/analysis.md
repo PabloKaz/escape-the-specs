@@ -133,7 +133,23 @@ trazables. La aprobación de las correcciones fue delegada por el responsable de
 **Resultado**: APROBADO. No quedan hallazgos críticos (constitución, sección 7, gate 2). Se puede
 ejecutar `/speckit-implement`.
 
-## 8. Análisis posterior a la implementación
+## 8. Análisis posterior a la implementación (convergencia)
 
-Esta sección se completa al terminar la implementación con `/speckit-converge` y la revisión del
-código, para detectar divergencias entre lo especificado y lo construido.
+Al terminar T001–T043 se comparó el código con `spec.md`, `plan.md`, `data-model.md` y
+`contracts/rest-api.md` (flujo de `/speckit-converge`). No quedó trabajo especificado sin construir,
+por lo que no se agregaron tareas. Sí aparecieron cuatro diferencias entre lo planificado y lo
+construido. Ninguna agrega comportamiento de juego; todas se documentaron en el artefacto que
+correspondía, como exige el principio I.
+
+| ID | Divergencia | Origen | Decisión | Artefactos actualizados |
+|---|---|---|---|---|
+| D1 | `AnswerOutcome` tiene tres campos más (`currentRoom`, `currentQuestionId`, `completedRoomsCount`) y el modelo agrega `GameSnapshot` y `RoomAccess` | Leer el estado posterior a una respuesta y el progreso en una sola operación sincronizada (CLR-013); de otro modo, una respuesta concurrente podía mezclarse entre dos lecturas | Mantener: son lecturas del estado ya especificado, sin reglas nuevas | `data-model.md`, `plan.md` §4.2 |
+| D2 | `Utf8ResponseAdvice` en el paquete `controller` | La ejecución manual del quickstart (T045) en Windows PowerShell 5.1 mostró los acentos mal decodificados: las respuestas no declaraban `charset` | Corregir con prueba primero (`responsesDeclareUtf8`). Es un componente de la capa Controller, permitido por el principio III | `plan.md` §4.2 y §9, `contracts/rest-api.md` §7, `validation.md` §5 |
+| D3 | Los errores `QUESTION_NOT_CURRENT` incluyen `currentQuestionId` | Ayuda al cliente a recuperarse sin otra consulta; el valor no revela ninguna clave | Mantener y documentar | `plan.md` §5.3, `contracts/rest-api.md` §4 |
+| D4 | Un número de sala no entero (`/rooms/tres`) devuelve `400 VALIDATION_ERROR`; el mensaje de victoria es "¡Correcto! ¡Escapaste del laboratorio! Completaste las 5 salas." | El plan no cubría el primer caso; el texto del contrato era un ejemplo | Documentar el comportamiento real | `plan.md` §5.3, `contracts/rest-api.md` §4 y §7 |
+
+**Verificación posterior**: `./mvnw verify` con 119 pruebas sin fallos; 48 / 48 criterios de
+aceptación con prueba; cobertura de líneas de 94,4 % en `model` y 100 % en `service`. Detalle en
+`validation.md`.
+
+**Estado final**: 0 hallazgos críticos, 0 altos, 0 medios y 0 bajos abiertos.

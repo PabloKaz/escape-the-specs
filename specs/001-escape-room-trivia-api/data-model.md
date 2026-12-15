@@ -85,6 +85,25 @@
 | `remainingAttempts` | int |
 | `statusAfter` | `GameStatus` |
 | `roomCompleted` | boolean |
+| `currentRoom` | `Room` (sala actual después de responder) |
+| `currentQuestionId` | String o `null` si la partida terminó |
+| `completedRoomsCount` | int |
+
+Los tres últimos campos se agregaron en la implementación para que la retroalimentación refleje el
+estado posterior a la respuesta en una sola lectura atómica (SPEC-013.1, SPEC-013.2; `analysis.md`
+§8, D1).
+
+### GameSnapshot
+
+Vista inmutable del estado de una partida tomada dentro de la sección sincronizada (CLR-013): `id`,
+`status`, `currentRoom`, `currentQuestion` (`null` si terminó), `remainingAttempts`,
+`completedQuestionIds`, `completedRoomsCount` y `lastAnswer`. Garantiza que cada consulta de
+progreso sea consistente aunque haya respuestas concurrentes (SPEC-014, SPEC-017).
+
+### RoomAccess
+
+Sala accesible junto con su `RoomStatus` (`COMPLETED` o `CURRENT`); la produce `Game.accessRoom`,
+que rechaza las salas bloqueadas (SPEC-011).
 
 ### Enumeraciones
 

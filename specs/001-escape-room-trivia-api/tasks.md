@@ -173,10 +173,10 @@ operar sobre partidas inexistentes e intercalar partidas (SPEC-011, 012, 017, 01
 
 - [X] T042 [P] Escribir `ArchitectureTest`, que falla si `model` o `service` importan `org.springframework.web` o `jakarta.servlet`, o si `model` importa cualquier paquete de Spring, en `test/architecture/ArchitectureTest.java` (constitución III; research.md R-10)
 - [X] T043 Ejecutar `./mvnw verify`, revisar el reporte de JaCoCo y cubrir los huecos hasta cumplir el 80 % de líneas en `model` y `service` (constitución IV)
-- [ ] T044 [P] Redactar `README.md` en la raíz: descripción, requisitos, compilar, ejecutar, probar, jugar con Swagger, curl y PowerShell (`Invoke-RestMethod`), mapa de la documentación SDD y estructura del código (analysis.md L3)
-- [ ] T045 Ejecutar los escenarios de `quickstart.md` contra la aplicación levantada y registrar la evidencia, incluidos los tiempos de respuesta (SC-005, SC-006)
-- [ ] T046 Redactar `docs/validation.md` con la matriz RF → SPEC → Tarea → Prueba → Resultado, los resultados de Surefire y JaCoCo, la evidencia de T045 y la verificación de que la clave de respuesta no se registra en logs (constitución II)
-- [ ] T047 Sincronizar los artefactos de `specs/001-escape-room-trivia-api/` con `docs/` y marcar las tareas completadas (constitución, sección 7)
+- [X] T044 [P] Redactar `README.md` en la raíz: descripción, requisitos, compilar, ejecutar, probar, jugar con Swagger, curl y PowerShell (`Invoke-RestMethod`), mapa de la documentación SDD y estructura del código (analysis.md L3)
+- [X] T045 Ejecutar los escenarios de `quickstart.md` contra la aplicación levantada y registrar la evidencia, incluidos los tiempos de respuesta (SC-005, SC-006)
+- [X] T046 Redactar `docs/validation.md` con la matriz RF → SPEC → Tarea → Prueba → Resultado, los resultados de Surefire y JaCoCo, la evidencia de T045 y la verificación de que la clave de respuesta no se registra en logs (constitución II)
+- [X] T047 Sincronizar los artefactos de `specs/001-escape-room-trivia-api/` con `docs/` y marcar las tareas completadas (constitución, sección 7)
 
 ---
 
