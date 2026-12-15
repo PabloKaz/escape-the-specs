@@ -536,6 +536,19 @@ class GameApiIntegrationTest {
     }
 
     @Test
+    @DisplayName("CLR-015: las respuestas y los errores declaran charset UTF-8 y conservan los acentos")
+    void responsesDeclareUtf8() throws Exception {
+        String gameId = api.startGame();
+
+        api.currentQuestion(gameId)
+                .andExpect(header().string("Content-Type", containsString("charset=UTF-8")))
+                .andExpect(jsonPath("$.statement").value(containsString("¿Cuál es el propósito")));
+        api.room(gameId, 3)
+                .andExpect(header().string("Content-Type", containsString("charset=UTF-8")))
+                .andExpect(jsonPath("$.detail").value(containsString("está bloqueada")));
+    }
+
+    @Test
     @DisplayName("Constitución, sección 4: la documentación OpenAPI y Swagger UI están disponibles")
     void openApiDocs() throws Exception {
         api.fetch("/v3/api-docs").andExpect(status().isOk())
